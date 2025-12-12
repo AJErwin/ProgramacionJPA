@@ -8,4 +8,7 @@ import EVelazquez.ProgramacionNCapasNoviembre25.ML.Result;
 public interface IUsuarioJPA {
     Result GetAll();
     Result Add(Usuario usuario);
+    Result Update(Usuario usuario);
+    Result GetById(int idUsuario);
+    Result Delete(int idUsuario);
 }

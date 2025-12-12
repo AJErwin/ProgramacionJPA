@@ -4,9 +4,10 @@
         <title>Gestión de Usuarios</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
     </head>
     <body class="container">
@@ -19,61 +20,45 @@
             <div class="p-3 mb-2 bg-dark text-white">Buscar Usuario</div>
 
             <form th:action="@{/usuario/BuscarUsuario}" method="post" th:object="${usuarioBusqueda}">
-
                 <div class="row">
-
                     <div class="row col-8">
                         <div class="col">
-                            <label for="NombreAlumno" class="form-label fw-bold">Nombre</label>
+                            <label for="NombreUsuario" class="form-label fw-bold">Nombre</label>
                             <input id="NombreUsuario" type="text" class="form-control" placeholder="Nombre" th:field="*{Nombre}">
                         </div>
                         <div class="col">
                             <label for="ApellidoPaterno" class="form-label fw-bold">Apellido Paterno</label>
                             <input id="ApellidoPaterno" type="text" class="form-control" placeholder="ApellidoPaterno" th:field="*{ApellidoPaterno}">
-                            <span id="ApellidoPaternoError" class="text-danger">
-                            </span>
                         </div>
                         <div class="col">
                             <label for="ApellidoMaterno" class="form-label fw-bold">Apellido Materno</label>
                             <input id="ApellidoMaterno" type="text" class="form-control" placeholder="ApellidoMaterno" th:field="*{ApellidoMaterno}">
-                            <span id="ApellidoMaternoError" class="text-danger">
-                            </span>
                         </div>
                         <div class="col-4">
                             <label for="RolUsuario" class="form-label fw-bold">ROL</label>
-                            <select id="RolUsuario" class="form-select" aria-label="Default select example" th:field="*{Rol.Id}">
-                                <<option value="0">Selecciona un Rol</option>
-                                <option th:each="rol : ${Rol}" th:value="${rol.Id}" th:text="${rol.Rol}">One</option>
+                            <select id="RolUsuario" class="form-select" th:field="*{Rol.Id}">
+                                <option value="0">Selecciona un Rol</option>
+                                <option th:each="rol : ${Rol}" th:value="${rol.Id}" th:text="${rol.Rol}"></option>
                             </select>
                         </div>
-
                     </div>
-
                     <button type="button" class="btn btn-success mt-4 w-100 fw-bold" onclick="alertaBuscar()">Buscar</button>
-
+                </div>
             </form>
             <br/>
-
-
-
         </div>
 
-
-        <table class="table table-hover table-striped">
-            <tr class="table-dark">
-                <th class="col=1">Accion</th>
-                <th class="col=3">Usuario</th>
-                <th class="col=">Informacion</th>
-                <th class="col=">Direcciones</th>
-
+        <table class="table table-hover table-striped align-middle"> <tr class="table-dark text-center"> <th class="col-1">Accion</th>
+                <th class="col-3">Usuario</th>
+                <th>Informacion</th>
+                <th>Direcciones</th>
+                <th class="col-1">Estatus</th>
             </tr>
 
             <tr th:each="usuario : ${Usuarios}">
-                <td>
-                    <a th:href="@{/usuario/form(idUsuario=${usuario.IdUsuario})}" 
-                       class="btn btn-warning" onclick="alertaEditar(event, this.href)">
+                <td class="text-center"> <button type="button" class="btn btn-warning" th:onclick="'abrirModalEditar(' + ${usuario.IdUsuario} + ')'">
                         <i class="bi bi-pencil-square"></i>
-                    </a>
+                    </button>
 
                     <a th:href="@{/usuario/delete/{IdUsuario}(IdUsuario=${usuario.IdUsuario})}" 
                        class="btn btn-danger" onclick="alertaEliminar(event, this.href)">
@@ -84,99 +69,332 @@
                 <td th:utext="| ${usuario.Email} ${usuario.Sexo} <br> ${usuario.Telefono}  ${usuario.Celular} <br> ${usuario.Curp} ${usuario.FechaNacimiento} <br> ${usuario.Username} |">  </td>
                 <td>
                     <ul th:if="${usuario.Direcciones != null}">
-                        <li th:each="direccion : ${usuario.Direcciones}" th:text="|${direccion.Calle} ${direccion.NumeroInterior}|">Dirección 1</li>
+                        <li th:each="direccion : ${usuario.Direcciones}" th:text="|${direccion.Calle} ${direccion.NumeroInterior}|"></li>
                     </ul>
                     <ul th:unless="${usuario.Direcciones != null}">
-                        <li>Sin .</li>
+                        <li>Sin dirección.</li>
                     </ul>
                 </td>
-
-
+                
+                <td class="text-center align-middle"> 
+                    <button th:if="${usuario.Status}" class="btn btn-success btn-sm disabled" style="opacity:1; width: 80px;">Activo</button>
+                    <button th:unless="${usuario.Status}" class="btn btn-danger btn-sm disabled" style="opacity:1; width: 80px;">Inactivo</button>
+                </td>
             </tr>
         </table>
-    </div>
 
+        <div class="modal fade" id="modalEditar" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content border-warning">
+                    <div class="modal-header bg-warning">
+                        <h5 class="modal-title">Editar Usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="/usuario/Update" method="post" id="formEditar">
+                            <input type="hidden" name="IdUsuario" id="txtIdUsuario_Edit">
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="text-secondary m-0">Datos Personales</h6>
+                                <button type="button" class="btn btn-primary btn-sm" id="btnUnlockDatos" onclick="habilitarDatos()">
+                                    <i class="bi bi-pencil-fill"></i> Editar Datos
+                                </button>
+                            </div>
 
+                            <fieldset id="fieldsetDatos" disabled>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-4"><label>Nombre</label><input type="text" class="form-control" name="Nombre" id="txtNombre_Edit" required></div>
+                                    <div class="col-md-4"><label>Apellido Paterno</label><input type="text" class="form-control" name="ApellidoPaterno" id="txtApp_Edit" required></div>
+                                    <div class="col-md-4"><label>Apellido Materno</label><input type="text" class="form-control" name="ApellidoMaterno" id="txtApm_Edit"></div>
+                                    <div class="col-md-4"><label>Email</label><input type="email" class="form-control" name="Email" id="txtEmail_Edit" required></div>
+                                    <div class="col-md-4"><label>Contraseña</label><input type="text" class="form-control" name="Password" id="txtPass_Edit"></div>
+                                    <div class="col-md-4"><label>Username</label><input type="text" class="form-control" name="Username" id="txtUser_Edit" required></div>
+                                    <div class="col-md-4"><label>Fecha Nacimiento</label><input type="date" class="form-control" name="FechaNacimiento" id="txtFecha_Edit" required></div>
+                                    <div class="col-md-4">
+                                        <label>Sexo</label>
+                                        <select class="form-select" name="Sexo" id="ddlSexo_Edit">
+                                            <option value="M">Masculino</option>
+                                            <option value="F">Femenino</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label>Rol</label>
+                                        <select class="form-select" name="Rol.Id" id="ddlRol_Edit">
+                                            <option value="0">Seleccione</option>
+                                            <option th:each="r : ${Rol}" th:value="${r.Id}" th:text="${r.Rol}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4"><label>Teléfono</label><input type="text" class="form-control" name="Telefono" id="txtTel_Edit"></div>
+                                    <div class="col-md-4"><label>Celular</label><input type="text" class="form-control" name="Celular" id="txtCel_Edit"></div>
+                                    <div class="col-md-4"><label>CURP</label><input type="text" class="form-control" name="Curp" id="txtCurp_Edit"></div>
+                                    
+                                    <div class="col-md-4 mt-4">
+                                        <div class="form-check form-switch p-2 border rounded bg-light">
+                                            <input class="form-check-input" type="checkbox" role="switch" name="Status" id="chkStatus_Edit">
+                                            <label class="form-check-label fw-bold" for="chkStatus_Edit">Estatus (Activo/Inactivo)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
 
-    <script>
-        function alertaNuevo(event, url) {
-            event.preventDefault();
-            Swal.fire({
-                title: 'Cargando formulario',
-                text: 'Por favor espere...',
-                icon: 'info',
-                timer: 1000,
-                showConfirmButton: false,
-                didOpen: () => {
-                    Swal.showLoading()
-                }
-            }).then(() => {
-                window.location.href = url;
+                            <div class="d-flex justify-content-between align-items-center mt-4 border-bottom mb-3 pb-2">
+                                <h6 class="text-secondary m-0">Dirección</h6>
+                                <button type="button" class="btn btn-info btn-sm text-white" id="btnUnlockDireccion" onclick="habilitarDireccion()">
+                                    <i class="bi bi-geo-alt-fill"></i> Editar Dirección
+                                </button>
+                            </div>
+
+                            <fieldset id="fieldsetDireccion" disabled>
+                                <input type="hidden" name="Direcciones[0].IdDireccion" id="txtIdDireccion_Edit" value="0">
+                                <div class="row g-2">
+                                    <div class="col-md-6"><label>Calle</label><input type="text" class="form-control" name="Direcciones[0].Calle" id="txtCalle_Edit"></div>
+                                    <div class="col-md-3"><label>No. Ext</label><input type="text" class="form-control" name="Direcciones[0].NumeroExterior" id="txtNumExt_Edit"></div>
+                                    <div class="col-md-3"><label>No. Int</label><input type="text" class="form-control" name="Direcciones[0].NumeroInterior" id="txtNumInt_Edit"></div>
+                                    
+                                    <div class="col-md-3">
+                                        <label>País</label>
+                                        <select class="form-select" id="ddlPais_Edit">
+                                            <option value="0">Seleccione</option>
+                                            <option th:each="p : ${Pais}" th:value="${p.IdPais}" th:text="${p.Nombre}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3"><label>Estado</label><select class="form-select" id="ddlEstado_Edit"><option value="0">Seleccione</option></select></div>
+                                    <div class="col-md-3"><label>Municipio</label><select class="form-select" id="ddlMunicipio_Edit"><option value="0">Seleccione</option></select></div>
+                                    <div class="col-md-3"><label>Colonia</label><select class="form-select" name="Direcciones[0].Colonia.IdColonia" id="ddlColonia_Edit"><option value="0">Seleccione</option></select></div>
+                                </div>
+                            </fieldset>
+
+                            <div class="modal-footer mt-4">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-warning" id="btnGuardar" disabled>Actualizar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            var idEstadoCargar = 0;
+            var idMunicipioCargar = 0;
+            var idColoniaCargar = 0;
+
+            function getProp(obj, key) {
+                if (!obj) return "";
+                if (obj[key] !== undefined) return obj[key];
+                if (obj[key.toLowerCase()] !== undefined) return obj[key.toLowerCase()];
+                var camel = key.charAt(0).toLowerCase() + key.slice(1);
+                if (obj[camel] !== undefined) return obj[camel];
+                var pascal = key.charAt(0).toUpperCase() + key.slice(1);
+                if (obj[pascal] !== undefined) return obj[pascal];
+                return "";
+            }
+
+            function abrirModalEditar(idUsuario) {
+                
+                $("#fieldsetDatos").prop("disabled", true);
+                $("#fieldsetDireccion").prop("disabled", true);
+                $("#btnGuardar").prop("disabled", true);
+                
+                $("#btnUnlockDatos").show();
+                $("#btnUnlockDireccion").show();
+                
+                $("#ddlEstado_Edit").empty().append('<option value="0">Seleccione</option>');
+                $("#ddlMunicipio_Edit").empty().append('<option value="0">Seleccione</option>');
+                $("#ddlColonia_Edit").empty().append('<option value="0">Seleccione</option>');
+
+                Swal.fire({
+                    title: 'Cargando...',
+                    didOpen: () => Swal.showLoading()
+                });
+
+                $.ajax({
+                    url: "/usuario/GetByIdJson/" + idUsuario,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (u) {
+                        Swal.close();
+                        
+                        $("#txtIdUsuario_Edit").val( getProp(u, "IdUsuario") );
+                        $("#txtNombre_Edit").val( getProp(u, "Nombre") );
+                        $("#txtApp_Edit").val( getProp(u, "ApellidoPaterno") );
+                        $("#txtApm_Edit").val( getProp(u, "ApellidoMaterno") );
+                        $("#txtEmail_Edit").val( getProp(u, "Email") );
+                        $("#txtPass_Edit").val( getProp(u, "Password") );
+                        $("#txtUser_Edit").val( getProp(u, "Username") );
+                        $("#txtTel_Edit").val( getProp(u, "Telefono") );
+                        $("#txtCel_Edit").val( getProp(u, "Celular") );
+                        $("#txtCurp_Edit").val( getProp(u, "Curp") );
+                        
+                        let sexoVal = getProp(u, "Sexo");
+                        if (sexoVal) {
+                            let letra = String(sexoVal).toUpperCase().charAt(0);
+                            $("#ddlSexo_Edit").val(letra);
+                        }
+                        
+                        $("#chkStatus_Edit").prop('checked', getProp(u, "Status"));
+
+                        let fechaRaw = getProp(u, "FechaNacimiento");
+                        if(fechaRaw){
+                            var fecha = new Date(fechaRaw);
+                            var fechaStr = fecha.toISOString().split('T')[0];
+                            $("#txtFecha_Edit").val(fechaStr);
+                        }
+
+                        let rolObj = getProp(u, "Rol");
+                        if (rolObj) {
+                            let idRol = rolObj.IdRol || rolObj.idRol || rolObj.Id || rolObj.id;
+                            $("#ddlRol_Edit").val(idRol);
+                        }
+
+                        let dirArr = getProp(u, "Direcciones");
+                        if (dirArr && dirArr.length > 0) {
+                            var dir = dirArr[0];
+                            $("#txtIdDireccion_Edit").val( getProp(dir, "IdDireccion") || 0 );
+                            $("#txtCalle_Edit").val( getProp(dir, "Calle") );
+                            $("#txtNumExt_Edit").val( getProp(dir, "NumeroExterior") );
+                            $("#txtNumInt_Edit").val( getProp(dir, "NumeroInterior") );
+
+                            let colObj = getProp(dir, "Colonia");
+                            if (colObj) {
+                                idColoniaCargar = getProp(colObj, "IdColonia");
+                                
+                                let muniObj = getProp(colObj, "Municipio");
+                                if(muniObj) {
+                                    idMunicipioCargar = getProp(muniObj, "IdMunicipio");
+                                    
+                                    let edoObj = getProp(muniObj, "Estado");
+                                    if(edoObj) {
+                                        idEstadoCargar = getProp(edoObj, "IdEstado");
+                                        
+                                        let paisObj = getProp(edoObj, "Pais");
+                                        if(paisObj) {
+                                            var idPais = getProp(paisObj, "IdPais");
+                                            $("#ddlPais_Edit").val(idPais).change();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        
+                        $('#modalEditar').modal('show');
+                    },
+                    error: function () { 
+                        Swal.fire("Error", "No se pudo cargar la información.", "error");
+                    }
+                });
+            }
+
+            function habilitarDatos() {
+                $("#fieldsetDatos").prop("disabled", false);
+                $("#btnGuardar").prop("disabled", false);
+                $("#btnUnlockDatos").hide();
+                mostrarToast('Edición de Datos Personales Habilitada');
+            }
+
+            function habilitarDireccion() {
+                $("#fieldsetDireccion").prop("disabled", false);
+                $("#btnGuardar").prop("disabled", false);
+                $("#btnUnlockDireccion").hide();
+                mostrarToast('Edición de Dirección Habilitada');
+            }
+
+            function mostrarToast(mensaje) {
+                const Toast = Swal.mixin({
+                  toast: true, position: 'top-end', showConfirmButton: false, timer: 2000
+                });
+                Toast.fire({ icon: 'success', title: mensaje });
+            }
+
+            $('#formEditar').on('submit', function() {
+                $("#fieldsetDatos").prop("disabled", false);
+                $("#fieldsetDireccion").prop("disabled", false);
             });
-        }
 
-        function alertaEditar(event, url) {
-            event.preventDefault();
-            Swal.fire({
-                title: 'Recuperando datos',
-                text: 'Espere mientras cargamos la información del usuario.',
-                icon: 'question',
-                timer: 1000,
-                showConfirmButton: false,
-                backdrop: `rgba(0,0,123,0.4)`
-            }).then(() => {
-                window.location.href = url;
+            $(document).ready(function () {
+                $("#ddlPais_Edit").change(function () {
+                    var idPais = $(this).val();
+                    if (idPais > 0) {
+                        $.getJSON("/usuario/getEstadosByPais/" + idPais, function (res) {
+                            var lista = res.Objects || res.objects;
+                            $("#ddlEstado_Edit").empty().append('<option value="0">Seleccione</option>');
+                            $.each(lista, function (i, item) {
+                                $("#ddlEstado_Edit").append('<option value="' + (item.IdEstado || item.idEstado) + '">' + (item.Nombre || item.nombre) + '</option>');
+                            });
+                            if(idEstadoCargar > 0) {
+                                $("#ddlEstado_Edit").val(idEstadoCargar).change();
+                                idEstadoCargar = 0;
+                            }
+                        });
+                    }
+                });
+
+                $("#ddlEstado_Edit").change(function () {
+                    var idEstado = $(this).val();
+                    if (idEstado > 0) {
+                        $.getJSON("/usuario/MunicipioByEstado/" + idEstado, function (res) {
+                            var lista = res.Objects || res.objects;
+                            $("#ddlMunicipio_Edit").empty().append('<option value="0">Seleccione</option>');
+                            $.each(lista, function (i, item) {
+                                $("#ddlMunicipio_Edit").append('<option value="' + (item.IdMunicipio || item.idMunicipio) + '">' + (item.Nombre || item.nombre) + '</option>');
+                            });
+                            if(idMunicipioCargar > 0) {
+                                $("#ddlMunicipio_Edit").val(idMunicipioCargar).change();
+                                idMunicipioCargar = 0;
+                            }
+                        });
+                    }
+                });
+
+                $("#ddlMunicipio_Edit").change(function () {
+                    var idMuni = $(this).val();
+                    if (idMuni > 0) {
+                        $.getJSON("/usuario/ColoniaByMunicipio/" + idMuni, function (res) {
+                            var lista = res.Objects || res.objects;
+                            $("#ddlColonia_Edit").empty().append('<option value="0">Seleccione</option>');
+                            $.each(lista, function (i, item) {
+                                $("#ddlColonia_Edit").append('<option value="' + (item.IdColonia || item.idColonia) + '">' + (item.Nombre || item.nombre) + '</option>');
+                            });
+                            if(idColoniaCargar > 0) {
+                                $("#ddlColonia_Edit").val(idColoniaCargar);
+                                idColoniaCargar = 0;
+                            }
+                        });
+                    }
+                });
             });
-        }
 
-        function alertaEliminar(event, url) {
-            event.preventDefault();
-            Swal.fire({
-                title: '¿Estás seguro?',
-                text: "¡No podrás revertir esta acción!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sí, eliminar',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: '¡Eliminado!',
-                        text: 'El usuario ha sido eliminado.',
-                        icon: 'success',
-                        timer: 1500,
-                        showConfirmButton: false
-                    }).then(() => {
+            function alertaNuevo(event, url) {
+                event.preventDefault();
+                Swal.fire({
+                    title: 'Cargando...',
+                    timer: 800,
+                    showConfirmButton: false,
+                    didOpen: () => Swal.showLoading()
+                }).then(() => { window.location.href = url; });
+            }
+
+            function alertaEliminar(event, url) {
+                event.preventDefault();
+                Swal.fire({
+                    title: '¿Eliminar usuario?',
+                    text: "No podrás revertir esto.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, eliminar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
                         window.location.href = url;
-                    });
-                }
-            });
-        }
-        function alertaBuscar() {
-            const formBusqueda = document.querySelector('form[th\\:action="@{/usuario/BuscarUsuario}"]');
-            Swal.fire({
-                title: "Buscando Usuarios...",
-                text: "Espere un momento, por favor.",
-                width: 600,
-                padding: "3em",
-                color: "#716add",
-                background: "#fff",
-                timer: 1000,
-                showConfirmButton: false,
-                backdrop: `
-            rgba(0,0,123,0.4)
-            url("/images/nyan-cat.gif")
-            left top
-            no-repeat
-        `
-            }).then(() => {
-                if (formBusqueda) {
-                    formBusqueda.submit();
-                }
-            });
-        }
-    </script>
-</body>
+                    }
+                });
+            }
+            
+            function alertaBuscar() {
+                const form = document.querySelector('form[th\\:action="@{/usuario/BuscarUsuario}"]');
+                if(form) form.submit();
+            }
+        </script>
+    </body>
 </html>

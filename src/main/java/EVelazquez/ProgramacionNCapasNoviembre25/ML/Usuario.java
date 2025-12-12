@@ -48,6 +48,16 @@ public class Usuario {
     private String Username;
     public List<Direccion> Direcciones;
 
+    private boolean Status;
+
+    public boolean isStatus() {
+        return Status;
+    }
+
+    public void setStatus(boolean Status) {
+        this.Status = Status;
+    }
+
     public Usuario() {
 
     }
@@ -163,7 +173,5 @@ public class Usuario {
     public String getUsername() {
         return Username;
     }
-
- 
 
 }

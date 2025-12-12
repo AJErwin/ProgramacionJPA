@@ -79,37 +79,37 @@ public class UsuarioController {
         return "Index";
     }
 
-    @GetMapping("form")
-    public String Form(@RequestParam(required = false) Integer idUsuario, Model model) {
-        Result resultRoles = rolDAOImplementation.GetAll();
-        model.addAttribute("Roles", resultRoles.Objects);
+ @GetMapping("form")
+public String Form(@RequestParam(required = false) Integer idUsuario, Model model) {
+    model.addAttribute("Roles", rolDAOImplementation.GetAll().Objects);
+    model.addAttribute("Pais", paisDAOImplementation.GetALL().Objects);
 
-        Result resultPaises = paisDAOImplementation.GetALL();
-        model.addAttribute("Pais", resultPaises.Objects);
+    Usuario usuario = new Usuario();
 
-        Usuario usuario = new Usuario();
+    if (idUsuario != null && idUsuario > 0) {
+        Result result = usuarioJPADAOImplementation.GetById(idUsuario);
 
-        if (idUsuario != null && idUsuario > 0) {
-            
-            Result resultUsuario = usuarioDAOImplementation.GetById(idUsuario);
-
-            if (resultUsuario.Correct && resultUsuario.Object != null) {
-                usuario = (Usuario) resultUsuario.Object;
-            } else {
-                model.addAttribute("mensaje", "No se pudo cargar el usuario");
-            }
-        } else {
-           
-            usuario.Rol = new EVelazquez.ProgramacionNCapasNoviembre25.ML.Rol();
-            usuario.Direcciones = new ArrayList<>();
-            Direccion dir = new Direccion();
-            dir.Colonia = new Colonia();
-            usuario.Direcciones.add(dir);
+        if (result.Correct && result.Object != null) {
+            usuario = (Usuario) result.Object;
         }
-
+        
+        model.addAttribute("usuario", usuario);
+        return "IdUsuario"; 
+    } else {
+        usuario.Rol = new EVelazquez.ProgramacionNCapasNoviembre25.ML.Rol();
+        usuario.Direcciones = new ArrayList<>();
+        usuario.Direcciones.add(new Direccion());
+        
         model.addAttribute("usuario", usuario);
         return "UsuarioForm";
     }
+}
+@GetMapping("/GetByIdJson/{id}")
+@ResponseBody
+public Usuario GetByIdJson(@PathVariable("id") int id){
+    Result result = usuarioJPADAOImplementation.GetById(id);
+    return (Usuario) result.Object;
+}
 
     @PostMapping("add")
     public String Add(@Valid @ModelAttribute("usuario") Usuario usuario, BindingResult bindingResult, Model model) {
@@ -126,6 +126,51 @@ public class UsuarioController {
                 return "redirect:/Index";
 
     }
+
+@PostMapping("Update")
+public String Update(@Valid @ModelAttribute("usuario")Usuario usuario, BindingResult bindingResult,Model model){
+    if(bindingResult.hasErrors()){
+        Result resultRoles = rolDAOImplementation.GetAll();
+        model.addAttribute("Roles", resultRoles.Objects);
+        Result resultPais = paisDAOImplementation.GetALL();
+        model.addAttribute("Pais", resultPais.Objects);
+        
+        model.addAttribute("usuario", usuario);
+        return "IdUsuario";
+    }
+    ModelMapper modelMapper = new ModelMapper();
+    EVelazquez.ProgramacionNCapasNoviembre25.JPA.Usuario usuarioJPA=modelMapper.map(usuario, EVelazquez.ProgramacionNCapasNoviembre25.JPA.Usuario.class);
+    Result resultUpdate = usuarioJPADAOImplementation.Update(usuarioJPA);
+    if(resultUpdate.Correct){
+        model.addAttribute("Mensaje", "Usuario actualizado correctamente");
+        return "redirect:/usuario/Inicio";
+    }else{
+        model.addAttribute("Mensaje","Error al Actualizar:"+ resultUpdate.ErrorMessage);
+        
+        Result resultRoles = rolDAOImplementation.GetAll();
+        model.addAttribute("Roles", resultRoles.Objects);
+        Result resultPais = paisDAOImplementation.GetALL();
+        model.addAttribute("Pais", resultPais.Objects);
+        
+        model.addAttribute("usuario", usuario);
+        return "IdUsuario";
+
+    }
+    
+}
+
+@GetMapping("delete/{IdUsuario}")
+public String Delete(@PathVariable("IdUsuario") int IdUsuario, Model model) {
+    Result result = usuarioJPADAOImplementation.Delete(IdUsuario);
+    
+    if (result.Correct) {
+        model.addAttribute("Mensaje", "Usuario eliminado correctamente");
+    } else {
+        model.addAttribute("Mensaje", "Ocurrió un error al eliminar el usuario: " + result.ErrorMessage);
+    }
+    
+    return "redirect:/usuario/Inicio";
+}
 
 
 @GetMapping("detail/{IdUsuario}")

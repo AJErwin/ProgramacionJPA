@@ -20,8 +20,8 @@ public class Municipio {
     @Column(name = "idmunicipio")
     private int IdMunicipio;
     
-    @Column(name = "municipio")
-    private String Municipio;
+    @Column(name = "nombre")
+    private String Nombre;
     
     @ManyToOne
     @JoinColumn(name = "idestado")
@@ -34,14 +34,16 @@ public class Municipio {
     public void setIdMunicipio(int IdMunicipio){
         this.IdMunicipio = IdMunicipio;
     }
-    
-    public String getMunicipio(){
-        return Municipio;
+
+    public String getNombre() {
+        return Nombre;
+    }
+
+    public void setNombre(String Nombre) {
+        this.Nombre = Nombre;
     }
     
-    public void setMunicipio(String Municipio){
-        this.Municipio = Municipio;
-    }
+
 
     public Estado getEstado() {
         return estado;

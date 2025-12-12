@@ -22,8 +22,8 @@ public class Estado {
     @Column(name = "idestado")
     private int IdEstado;
     
-    @Column(name = "estado")
-    private String Estado;
+    @Column(name = "nombre")
+    private String Nombre;
     
     @ManyToOne
     @JoinColumn(name = "idpais")
@@ -37,13 +37,15 @@ public class Estado {
         this.IdEstado = IdEstado;
     }
 
-    public String getEstado() {
-        return Estado;
+    public String getNombre() {
+        return Nombre;
     }
 
-    public void setEstado(String Estado) {
-        this.Estado = Estado;
-    }    
+    public void setNombre(String Nombre) {
+        this.Nombre = Nombre;
+    }
+
+    
 
     public Pais getPais() {
         return pais;

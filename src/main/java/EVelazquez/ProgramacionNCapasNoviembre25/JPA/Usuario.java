@@ -70,6 +70,16 @@ public Rol Rol;
 @OneToMany(mappedBy ="Usuario", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 public List<Direccion> Direcciones = new ArrayList<>();
 
+@Column(name = "status")
+private boolean Status;
+
+public boolean isStatus() {
+    return Status;
+}
+
+public void setStatus(boolean Status) {
+    this.Status = Status;
+}
     public int getIdUsuario() {
         return IdUsuario;
     }

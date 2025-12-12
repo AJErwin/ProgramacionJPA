@@ -19,8 +19,8 @@ public class Pais {
     @Column(name = "idpais")
     private int IdPais;
     
-    @Column (name = "pais")
-    private String pais; 
+    @Column (name = "nombre")
+    private String Nombre; 
     
     
 
@@ -32,11 +32,13 @@ public class Pais {
         this.IdPais = IdPais;
     }
 
-    public String getPais() {
-        return pais;
+    public String getNombre() {
+        return Nombre;
     }
 
-    public void setPais(String pais) {
-        this.pais = pais;
+    public void setNombre(String Nombre) {
+        this.Nombre = Nombre;
     }
+
+    
 }
